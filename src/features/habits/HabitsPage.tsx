@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { format, parseISO } from 'date-fns'
 import { repository } from '../../data/repository'
 import type { Habit, Resolution } from '../../domain/types'
-import { localDateString } from '../../domain/dates'
+import { useLocalToday } from '../../hooks/useLocalToday'
 import { calculateHabitStreaks, recentLocalDates } from '../../domain/analytics'
 import { ErrorMessage } from '../../components/ErrorMessage'
 
@@ -101,7 +101,7 @@ export function HabitsPage() {
   }
 
   const visible = habits.filter(h => (showArchived ? h.archived : !h.archived))
-  const today = localDateString()
+  const today = useLocalToday()
   const weekDates = useMemo(() => recentLocalDates(7, today), [today])
 
   return (
