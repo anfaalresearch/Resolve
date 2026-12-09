@@ -7,7 +7,9 @@ import {
   previewBackupImport,
   StaleMergePlanError,
 } from '../../data/backupRepository'
+import { REMINDER_SETTINGS_EVENT } from '../../data/reminders'
 import type { BackupValidationIssue } from '../../domain/backup'
+import { localDateString } from '../../domain/dates'
 import {
   defaultDecisionsForPlan,
   type BackupRecordUnion,
@@ -57,6 +59,7 @@ export function SettingsPage() {
   useEffect(() => {
     localStorage.setItem('resolve-reminder-enabled', String(reminder))
     localStorage.setItem('resolve-reminder-days', interval)
+    window.dispatchEvent(new Event(REMINDER_SETTINGS_EVENT))
   }, [reminder, interval])
 
   async function exportData() {
@@ -66,7 +69,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `resolve-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `resolve-backup-${localDateString()}.json`
     a.click()
     URL.revokeObjectURL(url)
     setMessage('Your backup has been downloaded.')

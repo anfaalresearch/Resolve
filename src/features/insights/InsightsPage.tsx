@@ -5,7 +5,7 @@ import { Glop } from '../../components/Glop'
 import { ProgressBar } from '../../components/ProgressBar'
 import { repository } from '../../data/repository'
 import type { CheckIn, Habit, ProgressEntry, Resolution, ResolutionReview } from '../../domain/types'
-import { localDateString } from '../../domain/dates'
+import { useLocalToday } from '../../hooks/useLocalToday'
 import {
   calculateHabitStreaks,
   calculateResolutionPace,
@@ -45,7 +45,7 @@ export function InsightsPage() {
     })
   }, [])
 
-  const today = localDateString()
+  const today = useLocalToday()
   const weekStart = shiftLocalDate(today, -6)
   const weekly = checkIns.filter(x => x.date >= weekStart && x.date <= today).length
   const activeHabits = useMemo(() => habits.filter(x => !x.archived), [habits])
