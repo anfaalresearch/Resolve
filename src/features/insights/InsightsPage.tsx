@@ -114,6 +114,7 @@ export function InsightsPage() {
           <span className="panel-kicker">Check-in average</span>
           <p className="insight-number">{reviews.length ? `${reviewAverage.toFixed(1)}/5` : '—'}</p>
           <p className="text-muted">Across {reviews.length} reflections</p>
+          <Link className="review-link" to="/reviews">View reflections</Link>
         </article>
         <article className="surface-panel p-5">
           <span className="panel-kicker">Active resolutions</span>

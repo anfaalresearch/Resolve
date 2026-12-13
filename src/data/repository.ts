@@ -15,11 +15,22 @@ export const repository = {
   async saveReview(draft: Pick<ResolutionReview, 'date' | 'rating' | 'reflection' | 'nextStep'>) {
     if (!isValidDateString(draft.date) || isFutureDate(draft.date)) throw new Error('Enter a valid check-in date that is not in the future.')
     if (!Number.isInteger(draft.rating) || draft.rating < 1 || draft.rating > 5) throw new Error('Choose a rating from 1 to 5.')
-    const existing = await db.reviews.where('date').equals(draft.date).first()
-    const now = timestamp()
-    const record: ResolutionReview = { ...draft, id: existing?.id ?? createId(), createdAt: existing?.createdAt ?? now, updatedAt: now }
-    await db.reviews.put(record)
-    return record.id
+    // Serialize same-day saves, including check-ins from another tab.
+    return db.transaction('rw', db.reviews, async () => {
+      const existing = await db.reviews.where('date').equals(draft.date).first()
+      const now = timestamp()
+      const record: ResolutionReview = {
+        ...draft,
+        id: existing?.id ?? createId(),
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+      }
+      await db.reviews.put(record)
+      return record.id
+    })
+  },
+  deleteReview(id: string) {
+    return db.reviews.delete(id)
   },
   async saveResolution(draft: ResolutionDraft, id?: string): Promise<string> {
     if (!draft.title.trim()) throw new Error('Resolution title cannot be blank.')

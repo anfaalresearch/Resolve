@@ -41,3 +41,16 @@ describe('repository persistence rules', () => {
     expect(habit?.resolutionId).toBeUndefined()
   })
 })
+
+it('serializes concurrent reflections for the same day and deletes only the selected date', async () => {
+  const draft = { date: '2024-01-01', rating: 3, reflection: 'Walk', nextStep: '' }
+  const [first, second] = await Promise.all([
+    repository.saveReview(draft),
+    repository.saveReview({ ...draft, rating: 4 }),
+  ])
+  expect(first).toBe(second)
+  const other = await repository.saveReview({ ...draft, date: '2024-01-02' })
+  expect(await repository.reviews()).toHaveLength(2)
+  await repository.deleteReview(first)
+  expect(await repository.reviews()).toEqual([expect.objectContaining({ id: other })])
+})
