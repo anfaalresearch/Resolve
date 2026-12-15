@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Glop } from '../../components/Glop'
 import { repository } from '../../data/repository'
 import type { ResolutionReview } from '../../domain/types'
@@ -47,7 +48,7 @@ export function ResolutionCheckIn() {
     <label className="field checkin-field"><span>What's been going well, or getting in the way?</span><textarea rows={2} value={reflection} onChange={event => setReflection(event.target.value)} placeholder="Be honest. This is your space." /></label>
     <label className="field checkin-field"><span>What's one small thing you can try next?</span><input value={nextStep} onChange={event => setNextStep(event.target.value)} placeholder="Make it achievable..." /></label>
     {error && <p className="error-message">{error}</p>}
-    <div className="checkin-actions"><button className="button-primary" type="button" onClick={() => void save()}>Save check-in</button>{saved && <span className="saved-note" role="status">Saved on this device ✓</span>}</div>
+    <div className="checkin-actions"><button className="button-primary" type="button" onClick={() => void save()}>Save check-in</button><Link className="review-link" to="/reviews">View reflections</Link>{saved && <span className="saved-note" role="status">Saved on this device ✓</span>}</div>
     <div className="notification-row"><div><strong>Gentle reminders</strong><p>Allow browser notifications for a nudge when Resolve is open.</p></div><button className="button-secondary" type="button" onClick={() => void enableNotifications()} disabled={permission === 'granted' || permission === 'denied' || permission === 'unsupported'}>{permission === 'granted' ? 'Enabled' : permission === 'denied' ? 'Blocked in browser' : permission === 'unsupported' ? 'Not supported' : 'Enable'}</button></div>
     <p className="privacy-note">Your reflections stay in this browser. Resolve does not send them to a server.</p>
   </section>
